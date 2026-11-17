@@ -17,6 +17,7 @@ const serviceRequest = require('../models/ServiceRequest');
 const LoginEvent = require('../models/LoginEvent');
 const ProfileAuditLog = require('../models/profileAuditLogModel');
 const { diffFields } = require('../utils/diffProfileFields');
+const { notifyNewSeeker } = require('../utils/adminNotifications');
 // const XLSX = require('xlsx');
 
 // /controllers/authController.js
@@ -55,6 +56,8 @@ const registerCustomUser = asyncHandler(async (req, res) => {
     profileCompleted: true,
     needsReminderToCompleteProfile: true,
   });
+
+  notifyNewSeeker(user, 'Phone OTP');
 
   // Generate JWT
   const tokenPayload = {
@@ -228,6 +231,7 @@ const loginWithMS = asyncHandler(async(req,res)=>{
           last: profile.name?.split(' ')[1] || 'Last',
         },
       });
+      notifyNewSeeker(user, 'Microsoft');
     }
 
     const tokenPayload = {

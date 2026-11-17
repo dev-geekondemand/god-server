@@ -3,6 +3,7 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const Seeker = require('../models/seekerModel');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const { notifyNewSeeker } = require('../utils/adminNotifications');
 
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_OAUTH_CLIENT_ID,
@@ -27,6 +28,7 @@ passport.use(new GoogleStrategy({
           },
           profileImage: profile.photos[0].value,
         });
+        notifyNewSeeker(user, 'Google');
       }
 
       // Create JWT

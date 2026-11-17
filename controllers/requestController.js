@@ -17,6 +17,7 @@ const expo = new Expo();
 const client = require("../config/twilio");
 const sendMail = require('../middlewares/sendMail');
 const expireRequests = require('../utils/expireRequests');
+const { notifyNewRequest } = require('../utils/adminNotifications');
 
 // Seeker data belongs to the seeker and admins. The geek assigned to a request
 // gets only what the job needs: name and photo while the request is pending,
@@ -225,6 +226,8 @@ const createRequestWithSelectedGeek = asyncHandler(async (req, res) => {
   await catState.save();
 
   // The request exists now; notifications below can't change that outcome.
+  notifyNewRequest(request, { seeker, geek: geekState, category: catState, brand: brandState });
+
   if (Expo.isExpoPushToken(geekState.expoPushToken)) {
     await notify('create:push-geek', () => expo.sendPushNotificationsAsync([{
       to: geekState.expoPushToken,

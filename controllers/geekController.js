@@ -23,6 +23,7 @@ const ProfileAuditLog = require('../models/profileAuditLogModel.js');
 const { diffFields } = require('../utils/diffProfileFields.js');
 const { addGeekSession, removeGeekSession } = require('../utils/geekSessions.js');
 const { mintHandoffToken, consumeHandoffToken, setHandoffSession } = require('../utils/ssoHandoff.js');
+const { notifyNewGeek } = require('../utils/adminNotifications.js');
 // Create new Geek
  const verifyOtpAndCreateGeek = asyncHandler(async (req, res) => {
 
@@ -55,6 +56,8 @@ const { mintHandoffToken, consumeHandoffToken, setHandoffSession } = require('..
     profileCompleted: false,
     profileCompletedPercentage: 30,
   });
+
+  notifyNewGeek(geek, 'Individual');
 
   // Generate JWT
   const tokenPayload = {
@@ -1740,6 +1743,8 @@ const verifyOtpAndCreateCorporateGeek = asyncHandler(async (req, res) => {
     profileCompleted: false,
     profileCompletedPercentage: 30,
   });
+
+  notifyNewGeek(geek, 'Corporate');
 
   const tokenPayload = { id: geek._id, mobile: geek.mobile };
   const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, { expiresIn: '7d' });
