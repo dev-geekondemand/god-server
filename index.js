@@ -29,6 +29,7 @@ require('./config/passport');
 const cron = require('node-cron');
 const expireRequests = require('./utils/expireRequests');
 const { checkSlaBreaches } = require('./utils/ticketSla');
+const publishScheduledBlogs = require('./utils/publishScheduledBlogs');
 const { sendDailySummaryEmails } = require('./utils/dailySummary');
 
 const jwt = require('jsonwebtoken')
@@ -67,6 +68,9 @@ cron.schedule('0 * * * *', expireRequests);
 
 // Sweep support tickets for SLA breaches every 15 minutes
 cron.schedule('*/15 * * * *', checkSlaBreaches);
+
+// Publish blogs whose scheduled time has passed, every 5 minutes
+cron.schedule('*/5 * * * *', publishScheduledBlogs);
 
 // Email admins a summary of the previous day's activity, every morning IST
 // cron.schedule('0 7 * * *', sendDailySummaryEmails, { timezone: 'Asia/Kolkata' });
